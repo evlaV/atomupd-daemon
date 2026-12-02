@@ -686,7 +686,7 @@ test_custom_update(Fixture *f, gconstpointer context)
          g_assert_true(g_str_has_suffix(output, "Update completed\n"));
          g_assert_true(g_str_has_prefix(output, test.output_prefix));
 
-         /* When calling steamos-atomupd-client with the --chunks-store-url option we expect
+         /* When calling holo-atomupd-client with the --chunks-store-url option we expect
           * to have this specific "55.55%" marker. */
          if (test.store_chunks_missing)
             g_assert_false(g_strrstr(output, "55.55%"));

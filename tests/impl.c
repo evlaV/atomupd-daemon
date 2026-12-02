@@ -1317,7 +1317,7 @@ test_start_pause_stop_update(Fixture *f, gconstpointer context)
       _wait_for_property_change(bus, sub_id, &wait);
    }
    atomupd_properties = _get_atomupd_properties(bus);
-   /* When receiving SIGTERM the mock steamos-atomupd-client will print
+   /* When receiving SIGTERM the mock holo-atomupd-client will print
     * "17.50% 05m50s" and then quit */
    g_assert_true(atomupd_properties->progress_percentage == 17.50);
    g_assert_cmpuint(atomupd_properties->estimated_completion_time, >,
