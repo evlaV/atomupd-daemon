@@ -4,7 +4,7 @@ Daemon that exposes a D-Bus IPC that allows unprivileged processes (e.g. the Ste
 to perform system updates without the need of any privilege escalation.
 
 When asked to perform the update operations, this daemon is expected to launch, as a subprocess, the Python
-script `steamos-atomupd-client`.
+script `holo-atomupd-client`.
 
 For testing and development, also a CLI `atomupd-manager` is available.
 

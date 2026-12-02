@@ -105,7 +105,7 @@
         String that represents the chosen update variant that is currently
         being tracked.
         This value is updated every time a new variant is chosen with
-        `SwitchToVariant` method or via the CLI tool steamos-select-branch.
+        `SwitchToVariant` method or via the CLI tool holo-select-branch.
         A typical value is `steamdeck`.
         It defaults to the variant value from the steamos-atomupd manifest JSON
         if the text file is empty or missing.
@@ -347,7 +347,7 @@
 
         Change the update variant to @variant.
         This value is stored in the same text file that the CLI tool
-        steamos-select-branch uses.
+        holo-select-branch uses.
     -->
     <method name="SwitchToVariant">
       <arg type="s" name="variant" direction="in"/>
@@ -360,7 +360,7 @@
 
         Change the update branch to @branch.
         This value is stored in the same text file that the CLI tool
-        steamos-select-branch uses.
+        holo-select-branch uses.
     -->
     <method name="SwitchToBranch">
       <arg type="s" name="branch" direction="in"/>

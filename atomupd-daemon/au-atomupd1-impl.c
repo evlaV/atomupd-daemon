@@ -52,7 +52,7 @@ const gchar *AU_DEFAULT_UPDATE_JSON = "/run/atomupd-daemon/atomupd-updates.json"
 const gchar *AU_DEFAULT_TRUSTED_KEYS = "/etc/rauc/trusted_keys";
 const gchar *AU_DEFAULT_DEV_KEYS = "/etc/rauc/development_keys";
 
-/* Please keep this in sync with steamos-select-branch */
+/* Please keep this in sync with holo-select-branch */
 const gchar *AU_DEFAULT_BRANCH_PATH = "/var/lib/steamos-branch";
 
 const gchar *AU_FALLBACK_CONFIG_PATH = "/usr/lib/steamos-atomupd";
@@ -249,7 +249,7 @@ au_simulate_data_new(void)
  *
  * In Jupiter we historically stored the chosen variant in a contracted
  * form. This method will convert the contracted variant into the
- * expanded version that could be used in `steamos-atomupd-client`.
+ * expanded version that could be used in `holo-atomupd-client`.
  *
  * If the variant is not a legacy contracted version, a copy of @variant
  * will be returned.
@@ -471,7 +471,7 @@ _au_load_legacy_preferences(const gchar *branch_file_path,
       const char *search;
 
       /* Remove eventual trailing newline that could have been added by
-       * steamos-select-branch */
+       * holo-select-branch */
       if (legacy_variant[len - 1] == '\n')
          legacy_variant[len - 1] = '\0';
 
@@ -1118,7 +1118,7 @@ _au_parse_image(JsonObject *candidate_obj,
 }
 
 /*
- * @json_node: (not nullable): The JsonNode of the steamos-atomupd-client output
+ * @json_node: (not nullable): The JsonNode of the holo-atomupd-client output
  * @updated_build_id: Update build ID that has been already installed and is
  *  waiting a reboot, or %NULL if there isn't such update
  * @replacement_eol_variant: (out) (not optional): If the requested variant is EOL,
@@ -1378,12 +1378,12 @@ on_query_completed(GPid pid, gint wait_status, gpointer user_data)
          return;
       }
 
-      /* Return AU_ATOMUPD1_ERROR_MAYBE_RETRY when the steamos-atomupd-client
+      /* Return AU_ATOMUPD1_ERROR_MAYBE_RETRY when the holo-atomupd-client
        * fails without an HTTP 4xx code. This is likely due to some other connection
        * issues, like failing to validate the TLS certificate. In these cases retrying
        * could fix the problem */
       error_message = g_strdup_printf("An error occurred calling the "
-                                      "'steamos-atomupd-client' helper: %s",
+                                      "'holo-atomupd-client' helper: %s",
                                       error->message);
       g_dbus_method_invocation_return_dbus_error(
          g_steal_pointer(&data->req->invocation),
@@ -1396,7 +1396,7 @@ on_query_completed(GPid pid, gint wait_status, gpointer user_data)
        G_IO_STATUS_NORMAL) {
       g_dbus_method_invocation_return_error(
          g_steal_pointer(&data->req->invocation), G_DBUS_ERROR, G_DBUS_ERROR_FAILED,
-         "An error occurred reading the output of 'steamos-atomupd-client' helper: %s",
+         "An error occurred reading the output of 'holo-atomupd-client' helper: %s",
          error->message);
       return;
    }
@@ -1807,12 +1807,12 @@ au_check_for_updates_authorized_cb(AuAtomupd1 *object,
 
    variant = au_atomupd1_get_variant(object);
    /* Use the variant name that includes the hash on it, if available.
-    * In this way steamos-atomupd-client will be able to construct the correct URL. */
+    * In this way holo-atomupd-client will be able to construct the correct URL. */
    variant_url_part = _au_get_variant_url_part(self->secret_hash, variant);
    branch = au_atomupd1_get_branch(object);
 
    argv = g_ptr_array_new_with_free_func(g_free);
-   g_ptr_array_add(argv, g_strdup("steamos-atomupd-client"));
+   g_ptr_array_add(argv, g_strdup("holo-atomupd-client"));
    g_ptr_array_add(argv, g_strdup("--config"));
    g_ptr_array_add(argv, g_strdup(self->config_path));
    g_ptr_array_add(argv, g_strdup("--manifest-file"));
@@ -1842,7 +1842,7 @@ au_check_for_updates_authorized_cb(AuAtomupd1 *object,
                                  &error)) {
       g_dbus_method_invocation_return_error(
          g_steal_pointer(&invocation), G_DBUS_ERROR, G_DBUS_ERROR_FAILED,
-         "An error occurred calling the 'steamos-atomupd-client' helper: %s",
+         "An error occurred calling the 'holo-atomupd-client' helper: %s",
          error->message);
       return;
    }
@@ -2236,7 +2236,7 @@ _au_client_stdout_update_cb(GObject *object_stream,
    if (self->start_update_stdout_stream != stream)
       return;
 
-   /* steamos-atomupd-client will periodically print updates regarding the
+   /* holo-atomupd-client will periodically print updates regarding the
     * upgrade process. These updates are formatted as "XX.XX% DdHhMMmSSs".
     * The estimated remaining time may be missing if we are either using Casync
     * or if it is currently unknown.
@@ -2347,7 +2347,7 @@ child_watch_cb(GPid pid, gint wait_status, gpointer user_data)
       _au_atomupd1_set_update_status_and_error(object, AU_UPDATE_STATUS_SUCCESSFUL, NULL,
                                                NULL);
    } else {
-      g_debug("'steamos-atomupd-client' helper returned an error: %s", error->message);
+      g_debug("'holo-atomupd-client' helper returned an error: %s", error->message);
       _au_atomupd1_set_update_status_and_error(
          object, AU_UPDATE_STATUS_FAILED, "org.freedesktop.DBus.Error", error->message);
    }
@@ -2534,7 +2534,7 @@ au_start_update_authorized_cb(AuAtomupd1 *object,
    }
 
    /* Create a copy of the json file because we will pass that to the
-    * 'steamos-atomupd-client' helper and, if in the meantime we check again
+    * 'holo-atomupd-client' helper and, if in the meantime we check again
     * for updates, we may replace that file with a newer version. */
 
    if (self->updates_json_copy != NULL) {
@@ -2559,7 +2559,7 @@ au_start_update_authorized_cb(AuAtomupd1 *object,
    }
 
    argv = g_ptr_array_new_with_free_func(g_free);
-   g_ptr_array_add(argv, g_strdup("steamos-atomupd-client"));
+   g_ptr_array_add(argv, g_strdup("holo-atomupd-client"));
    g_ptr_array_add(argv, g_strdup("--config"));
    g_ptr_array_add(argv, g_strdup(self->config_path));
    g_ptr_array_add(argv, g_strdup("--update-file"));
@@ -2575,7 +2575,7 @@ au_start_update_authorized_cb(AuAtomupd1 *object,
    if (!_au_spawn_update_helper(object, argv, &error)) {
       g_dbus_method_invocation_return_error(
          g_steal_pointer(&invocation), G_DBUS_ERROR, G_DBUS_ERROR_FAILED,
-         "Failed to launch the \"steamos-atomupd-client\" helper: %s", error->message);
+         "Failed to launch the \"holo-atomupd-client\" helper: %s", error->message);
       return;
    }
 
@@ -2709,7 +2709,7 @@ au_start_custom_update_authorized_cb(AuAtomupd1 *object,
    au_atomupd1_set_update_version(object, NULL);
 
    argv = g_ptr_array_new_with_free_func(g_free);
-   g_ptr_array_add(argv, g_strdup("steamos-atomupd-client"));
+   g_ptr_array_add(argv, g_strdup("holo-atomupd-client"));
    g_ptr_array_add(argv, g_strdup("--config"));
    g_ptr_array_add(argv, g_strdup(self->config_path));
    g_ptr_array_add(argv, g_strdup("--update-from-url"));
@@ -2728,7 +2728,7 @@ au_start_custom_update_authorized_cb(AuAtomupd1 *object,
    if (!_au_spawn_update_helper(object, argv, &error)) {
       g_dbus_method_invocation_return_error(
          g_steal_pointer(&invocation), G_DBUS_ERROR, G_DBUS_ERROR_FAILED,
-         "Failed to launch the \"steamos-atomupd-client\" helper: %s", error->message);
+         "Failed to launch the \"holo-atomupd-client\" helper: %s", error->message);
       return;
    }
 
@@ -3875,10 +3875,9 @@ au_atomupd1_impl_new(const gchar *config_directory,
       (AuAtomupd1 *)atomupd, g_variant_new("a{sv}", NULL));
    au_atomupd1_set_simulate_failure_message((AuAtomupd1 *)atomupd, "");
 
-   client_pid = _au_get_process_pid("steamos-atomupd-client", &local_error);
+   client_pid = _au_get_process_pid("holo-atomupd-client", &local_error);
    if (client_pid > -1) {
-      g_debug(
-         "There is already a steamos-atomupd-client process running, stopping it...");
+      g_debug("There is already a holo-atomupd-client process running, stopping it...");
       _au_ensure_pid_is_killed(client_pid);
    } else {
       g_debug("%s", local_error->message);

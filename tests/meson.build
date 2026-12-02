@@ -33,7 +33,7 @@ if get_option('using_valgrind')
 
   test_env.set('AU_TEST_VALGRIND', '1')
 else
-  # Override PATH to ensure that we always use the mock steamos-atomupd-client
+  # Override PATH to ensure that we always use the mock holo-atomupd-client
   test_env.set('PATH', join_paths(meson.current_build_dir(), '..', 'atomupd-daemon'))
   test_env.prepend('PATH', meson.current_build_dir())
 endif
@@ -46,8 +46,8 @@ tests_dir = join_paths(
 )
 
 executable(
-  'steamos-atomupd-client',
-  'mock-steamos-atomupd-client.c',
+  'holo-atomupd-client',
+  'mock-holo-atomupd-client.c',
   dependencies : [glib, gio, json_glib],
   install: true,
   install_dir: tests_dir
